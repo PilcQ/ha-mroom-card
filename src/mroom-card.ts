@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { formatDistance, formatNumber, formatOpening, formatTime } from "./format";
 import { localizer, resolveLanguage, type LocalizeFunc } from "./localize";
-import { findWaitSensors, level, shopView, shortest, type ShopView } from "./shops";
+import { findWaitSensors, level, shopView, shortest, sortShops, type ShopView } from "./shops";
 import type { HomeAssistant, MroomCardConfig } from "./types";
 import "./editor";
 
@@ -15,6 +15,7 @@ export const DEFAULTS = {
   show_join: true,
   show_shortest: true,
   show_distance: true,
+  sort: "distance",
 } as const;
 
 export class MroomCard extends LitElement {
@@ -78,7 +79,10 @@ export class MroomCard extends LitElement {
     if (!entities.length) {
       return html`<ha-card .header=${title}><div class="warning">${t("no_shops")}</div></ha-card>`;
     }
-    const shops = entities.map((e) => shopView(this.hass!, e));
+    const shops = sortShops(
+      entities.map((e) => shopView(this.hass!, e)),
+      this._option("sort"),
+    );
     const best = this._option("show_shortest") && shops.length > 1 ? shortest(shops) : null;
     return html`
       <ha-card .header=${title}>

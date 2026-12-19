@@ -1,4 +1,5 @@
 export type Language = "auto" | "fi" | "en";
+export type SortOrder = "distance" | "wait" | "manual";
 
 export interface MroomCardConfig {
   type: string;
@@ -13,6 +14,8 @@ export interface MroomCardConfig {
   show_join?: boolean;
   show_shortest?: boolean;
   show_distance?: boolean;
+  /** distance: nearest first (default); wait: shortest wait first; manual: as listed. */
+  sort?: SortOrder;
   language?: Language;
 }
 

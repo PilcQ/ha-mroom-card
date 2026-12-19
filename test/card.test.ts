@@ -42,7 +42,7 @@ describe("mroom-card", () => {
 
   it("finds all shops and colours the wait", async () => {
     const card = await mount({});
-    const [h, r] = rows(card);
+    const [r, h] = rows(card);
     expect(rows(card)).toHaveLength(2);
     expect(card.getCardSize()).toBe(5);
     expect(textOf(r, ".label")).toBe("Riihimäki, Keskuskatu");
@@ -144,7 +144,7 @@ describe("mroom-card", () => {
     const card = await mount({});
     const events: string[] = [];
     card.addEventListener("hass-more-info", (e) => events.push((e as CustomEvent).detail.entityId));
-    const [, r] = rows(card) as HTMLElement[];
+    const [r] = rows(card) as HTMLElement[];
     r.click();
     r.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     r.dispatchEvent(new KeyboardEvent("keydown", { key: "x" }));
@@ -165,7 +165,7 @@ describe("mroom-card", () => {
 
   it("speaks English", async () => {
     const card = await mount({ language: "en" });
-    expect(textOf(rows(card)[1], ".details")).toBe("7 in queue · 2 being served · 2 barbers");
+    expect(textOf(rows(card)[0], ".details")).toBe("7 in queue · 2 being served · 2 barbers");
     expect(resolveLanguage(undefined, "fi")).toBe("fi");
     expect(localizer("en")("in_queue", { count: 3 })).toBe("3 in queue");
   });
@@ -222,7 +222,7 @@ describe("helpers", () => {
 describe("mroom-card-editor", () => {
   it("shows the distance after the shop name", async () => {
     const card = await mount({});
-    const [hyvinkaa, riihimaki] = rows(card);
+    const [riihimaki, hyvinkaa] = rows(card);
     expect(textOf(riihimaki, ".distance")).toBe("0,3 km");
     expect(textOf(hyvinkaa, ".distance")).toBe("13 km");
     expect(
@@ -231,7 +231,31 @@ describe("mroom-card-editor", () => {
     const hidden = await mount({ show_distance: false });
     expect(hidden.shadowRoot!.querySelector(".distance")).toBeNull();
     const plain = await mount({}, makeHass([RIIHIMAKI, HYVINKAA], { registry: false }));
-    expect(textOf(rows(plain)[1], ".distance")).toBe("0,3 km");
+    expect(textOf(rows(plain)[0], ".distance")).toBe("0,3 km");
+  });
+
+  it("sorts by distance, wait or as listed", async () => {
+    const names = (card: MroomCard) => rows(card).map((r) => textOf(r, ".label"));
+    const far = { ...HYVINKAA, slug: "m_room_far", name: "M Room Far", device: "dev_f" };
+    const hass = makeHass([HYVINKAA, RIIHIMAKI, { ...far, distance: undefined, wait: "5" }]);
+    expect(names(await mount({}, hass))).toEqual([
+      "Riihimäki, Keskuskatu",
+      "Hyvinkää, Uudenmaankatu",
+      "Far",
+    ]);
+    expect(names(await mount({ sort: "wait" }, hass))).toEqual([
+      "Far",
+      "Hyvinkää, Uudenmaankatu",
+      "Riihimäki, Keskuskatu",
+    ]);
+    const listed = [
+      "sensor.m_room_hyvinkaa_uudenmaankatu_wait_time",
+      "sensor.m_room_riihimaki_keskuskatu_wait_time",
+    ];
+    expect(names(await mount({ sort: "manual", entities: listed }, hass))).toEqual([
+      "Hyvinkää, Uudenmaankatu",
+      "Riihimäki, Keskuskatu",
+    ]);
   });
 
   it("formats distances in the user's format", () => {

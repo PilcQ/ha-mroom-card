@@ -1,4 +1,4 @@
-import type { HassEntityState, HomeAssistant } from "./types";
+import type { HassEntityState, HomeAssistant, SortOrder } from "./types";
 
 export const INTEGRATION = "mroom";
 
@@ -127,4 +127,20 @@ export function shortest(shops: ShopView[]): string | null {
   if (!open.length) return null;
   open.sort((a, b) => a.wait! - b.wait! || (a.inQueue ?? 0) - (b.inQueue ?? 0));
   return open[0].entity;
+}
+
+/** Shops in display order. Shops without a value keep their place after the others. */
+export function sortShops(shops: ShopView[], order: SortOrder): ShopView[] {
+  if (order === "manual") return shops;
+  const key = (s: ShopView): number | null =>
+    order === "distance" ? s.distance : s.queueState === "open" ? s.wait : null;
+  return shops
+    .map((shop, index) => ({ shop, index, value: key(shop) }))
+    .sort((a, b) => {
+      if (a.value === null || b.value === null) {
+        return a.value === b.value ? a.index - b.index : a.value === null ? 1 : -1;
+      }
+      return a.value - b.value || a.index - b.index;
+    })
+    .map((x) => x.shop);
 }

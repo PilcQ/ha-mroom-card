@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MroomCard } from "../src/mroom-card";
 import { MroomCardEditor, editorSchema } from "../src/editor";
-import { formatNumber, formatOpening, formatTime } from "../src/format";
+import { formatDistance, formatNumber, formatOpening, formatTime } from "../src/format";
 import { localizer, resolveLanguage } from "../src/localize";
 import { findWaitSensors, level, shopView, shortest } from "../src/shops";
 import { HYVINKAA, RIIHIMAKI, makeHass } from "./fixtures";
@@ -45,8 +45,8 @@ describe("mroom-card", () => {
     const [h, r] = rows(card);
     expect(rows(card)).toHaveLength(2);
     expect(card.getCardSize()).toBe(5);
-    expect(textOf(r, ".name")).toBe("Riihimäki, Keskuskatu");
-    expect(textOf(h, ".name")).toBe("Hyvinkää, Uudenmaankatu Lyhin");
+    expect(textOf(r, ".label")).toBe("Riihimäki, Keskuskatu");
+    expect(textOf(h, ".name")).toBe("Hyvinkää, Uudenmaankatu 13 km Lyhin");
     expect(textOf(r, ".wait")).toBe("137min");
     expect(r.classList.contains("red")).toBe(true);
     expect(h.classList.contains("green")).toBe(true);
@@ -102,9 +102,7 @@ describe("mroom-card", () => {
       },
     ]);
     const card = await mount({}, hass);
-    const byName = Object.fromEntries(
-      rows(card).map((r) => [textOf(r, ".name")?.replace(" Lyhin", ""), r]),
-    );
+    const byName = Object.fromEntries(rows(card).map((r) => [textOf(r, ".label"), r]));
     const r = byName["Riihimäki, Keskuskatu"];
     expect(textOf(r, ".status")).toBe("Jono täynnä · sulkeutuu 15.00");
     expect(textOf(r, ".wait")).toBe("–");
@@ -222,6 +220,28 @@ describe("helpers", () => {
 });
 
 describe("mroom-card-editor", () => {
+  it("shows the distance after the shop name", async () => {
+    const card = await mount({});
+    const [hyvinkaa, riihimaki] = rows(card);
+    expect(textOf(riihimaki, ".distance")).toBe("0,3 km");
+    expect(textOf(hyvinkaa, ".distance")).toBe("13 km");
+    expect(
+      (card.shadowRoot!.querySelector("ha-card") as unknown as { header: string }).header,
+    ).toBe("M Room");
+    const hidden = await mount({ show_distance: false });
+    expect(hidden.shadowRoot!.querySelector(".distance")).toBeNull();
+    const plain = await mount({}, makeHass([RIIHIMAKI, HYVINKAA], { registry: false }));
+    expect(textOf(rows(plain)[1], ".distance")).toBe("0,3 km");
+  });
+
+  it("formats distances in the user's format", () => {
+    const en = makeHass([], { locale: { language: "en", number_format: "language" } });
+    expect(formatDistance(en, 2.44, "mi")).toBe("2.4\u00a0mi");
+    expect(formatDistance(en, 1234.4, "km")).toBe("1,234\u00a0km");
+    const none = makeHass([], { locale: { language: "fi", number_format: "none" } });
+    expect(formatDistance(none, 1234.4, "km")).toBe("1234\u00a0km");
+  });
+
   it("drops defaults from the config", async () => {
     const editor = document.createElement("mroom-card-editor") as MroomCardEditor;
     editor.setConfig({ type: "custom:mroom-card" });

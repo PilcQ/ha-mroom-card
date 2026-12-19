@@ -67,7 +67,7 @@ Liikkeet voi valita ja järjestää itse:
 
 ```yaml
 type: custom:mroom-card
-title: Parturi
+title: M Room
 entities:
   - sensor.m_room_riihimaki_keskuskatu_wait_time
   - sensor.m_room_hyvinkaa_uudenmaankatu_wait_time
@@ -77,16 +77,19 @@ yellow_below: 45
 
 ## Asetukset
 
-| Asetus          | Oletus  | Kuvaus                                                        |
-| --------------- | ------- | ------------------------------------------------------------- |
-| `entities`      | kaikki  | Liikkeiden odotusaika-anturit näyttöjärjestyksessä            |
-| `title`         | Parturi | Otsikko                                                       |
-| `green_below`   | 20      | Vihreä, kun odotus on alle tämän (min)                        |
-| `yellow_below`  | 60      | Keltainen, kun odotus on alle tämän (min), ja muuten punainen |
-| `show_details`  | true    | Näytä jonossa, palveltavana ja parturit                       |
-| `show_join`     | true    | Näytä Liity jonoon -linkki, kun jono on avoin                 |
-| `show_shortest` | true    | Merkitse lyhin jono, kun liikkeitä on useampi                 |
-| `language`      | auto    | `auto`, `fi` tai `en`                                         |
+| Asetus          | Oletus | Kuvaus                                                        |
+| --------------- | ------ | ------------------------------------------------------------- |
+| `entities`      | kaikki | Liikkeiden odotusaika-anturit näyttöjärjestyksessä            |
+| `title`         | M Room | Otsikko                                                       |
+| `green_below`   | 20     | Vihreä, kun odotus on alle tämän (min)                        |
+| `yellow_below`  | 60     | Keltainen, kun odotus on alle tämän (min), ja muuten punainen |
+| `show_details`  | true   | Näytä jonossa, palveltavana ja parturit                       |
+| `show_join`     | true   | Näytä Liity jonoon -linkki, kun jono on avoin                 |
+| `show_shortest` | true   | Merkitse lyhin jono, kun liikkeitä on useampi                 |
+| `show_distance` | true   | Näytä etäisyys liikkeen nimen perässä                         |
+| `language`      | auto   | `auto`, `fi` tai `en`                                         |
+
+Etäisyys tulee integraation Etäisyys-anturista: oletuksena kotoa, tai integraation asetuksissa valitun henkilön sijainnista, jos se on tiedossa. Yksikkö seuraa Home Assistantin yksikköjärjestelmää.
 
 Värit tulevat teeman muuttujista `--success-color`, `--warning-color` ja `--error-color`. Niitä voi muuttaa myös muuttujilla `--mroom-green`, `--mroom-yellow`, `--mroom-red` ja `--mroom-none`.
 
@@ -98,7 +101,7 @@ Värit tulevat teeman muuttujista `--success-color`, `--warning-color` ja `--err
 
 ## In English
 
-A dashboard card for the [M Room integration](https://github.com/PilcQ/ha-mroom). It lists your barbershops with the wait time in large, colour-coded figures (green, yellow, red, grey when the queue is full or closed), marks the shortest queue and shows opening hours, queue details and a join link. With no options it finds all your M Room shops. All options are in the visual editor.
+A dashboard card for the [M Room integration](https://github.com/PilcQ/ha-mroom). It lists your barbershops with the wait time in large, colour-coded figures (green, yellow, red, grey when the queue is full or closed), marks the shortest queue and shows the distance after the shop name, opening hours ("Opens Mon 10:00" when closed), queue details and a join link. Texts follow your Home Assistant profile language (Finnish or English). With no options it finds all your M Room shops. All options are in the visual editor.
 
 ## Kehitys
 

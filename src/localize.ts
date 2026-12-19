@@ -1,7 +1,7 @@
 import type { HomeAssistant, Language } from "./types";
 
 const en = {
-  title: "Barber",
+  title: "M Room",
   no_shops: "No M Room shops found. Add the M Room integration first.",
   entity_missing: "Entity not found: {entity}",
   minutes: "min",
@@ -26,17 +26,18 @@ const en = {
   "editor.show_details": "Show queue details",
   "editor.show_join": "Show join link",
   "editor.show_shortest": "Mark the shortest queue",
+  "editor.show_distance": "Show distance",
   "editor.language": "Language",
   "editor.language.auto": "Same as Home Assistant",
   "editor.language.fi": "Suomi",
   "editor.language.en": "English",
-  description: "M Room barbershop queues: wait times in colour, shortest queue first.",
+  description: "M Room queues: wait times in colour, shortest queue marked, distance to each shop.",
 };
 
 type Key = keyof typeof en;
 
 const fi: Record<Key, string> = {
-  title: "Parturi",
+  title: "M Room",
   no_shops: "M Room -liikkeitä ei löytynyt. Lisää ensin M Room -integraatio.",
   entity_missing: "Entiteettiä ei löydy: {entity}",
   minutes: "min",
@@ -61,11 +62,12 @@ const fi: Record<Key, string> = {
   "editor.show_details": "Näytä jonon tiedot",
   "editor.show_join": "Näytä jonoon liittymisen linkki",
   "editor.show_shortest": "Merkitse lyhin jono",
+  "editor.show_distance": "Näytä etäisyys",
   "editor.language": "Kieli",
   "editor.language.auto": "Sama kuin Home Assistantissa",
   "editor.language.fi": "Suomi",
   "editor.language.en": "English",
-  description: "M Room -parturien jonot: odotusaika värein, lyhin jono merkittynä.",
+  description: "M Roomin jonot: odotusaika värein, lyhin jono merkittynä ja etäisyys liikkeisiin.",
 };
 
 const TRANSLATIONS: Record<"fi" | "en", Record<Key, string>> = { fi, en };

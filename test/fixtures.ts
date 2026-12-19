@@ -13,6 +13,7 @@ interface ShopInput {
   closingSoon?: string;
   opens?: string;
   closes?: string;
+  distance?: string;
 }
 
 export const RIIHIMAKI: ShopInput = {
@@ -28,6 +29,7 @@ export const RIIHIMAKI: ShopInput = {
   closingSoon: "off",
   opens: "2026-12-19T07:00:00+00:00",
   closes: "2026-12-19T13:00:00+00:00",
+  distance: "0.34",
 };
 
 export const HYVINKAA: ShopInput = {
@@ -43,6 +45,7 @@ export const HYVINKAA: ShopInput = {
   closingSoon: "off",
   opens: "2026-12-19T07:00:00+00:00",
   closes: "2026-12-19T15:00:00+00:00",
+  distance: "12.87",
 };
 
 export function makeHass(
@@ -68,6 +71,10 @@ export function makeHass(
     add(`sensor.${s.slug}_barbers_working`, s.barbers ?? "unknown", "barbers", s.device);
     add(`sensor.${s.slug}_opens_today`, s.opens ?? "unknown", "opens", s.device);
     add(`sensor.${s.slug}_closes_today`, s.closes ?? "unknown", "closes", s.device);
+    if (s.distance)
+      add(`sensor.${s.slug}_distance`, s.distance, "distance", s.device, {
+        unit_of_measurement: "km",
+      });
     add(`binary_sensor.${s.slug}_open`, s.open ?? "off", "open", s.device);
     add(`binary_sensor.${s.slug}_closing_soon`, s.closingSoon ?? "off", "closing_soon", s.device);
   }

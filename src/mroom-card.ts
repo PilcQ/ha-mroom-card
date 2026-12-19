@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { formatNumber, formatOpening, formatTime } from "./format";
+import { formatDistance, formatNumber, formatOpening, formatTime } from "./format";
 import { localizer, resolveLanguage, type LocalizeFunc } from "./localize";
 import { findWaitSensors, level, shopView, shortest, type ShopView } from "./shops";
 import type { HomeAssistant, MroomCardConfig } from "./types";
@@ -14,6 +14,7 @@ export const DEFAULTS = {
   show_details: true,
   show_join: true,
   show_shortest: true,
+  show_distance: true,
 } as const;
 
 export class MroomCard extends LitElement {
@@ -140,7 +141,15 @@ export class MroomCard extends LitElement {
       >
         <div class="info">
           <div class="name">
-            ${shop.name} ${isBest ? html`<span class="badge">${t("shortest")}</span>` : nothing}
+            <span class="label">${shop.name}</span>
+            ${
+              this._option("show_distance") && shop.distance !== null
+                ? html`<span class="distance"
+                    >${formatDistance(this.hass, shop.distance, shop.distanceUnit)}</span
+                  >`
+                : nothing
+            }
+            ${isBest ? html`<span class="badge">${t("shortest")}</span>` : nothing}
           </div>
           <div class="status">${this._status(shop, t)}</div>
           ${details ? html`<div class="details">${details}</div>` : nothing}
@@ -218,6 +227,12 @@ export class MroomCard extends LitElement {
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+    }
+    .distance {
+      font-weight: 400;
+      font-size: 0.85em;
+      color: var(--secondary-text-color);
+      white-space: nowrap;
     }
     .badge {
       font-size: 0.7em;

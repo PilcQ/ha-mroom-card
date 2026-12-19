@@ -22,6 +22,23 @@ export function formatNumber(hass: HomeAssistant | undefined, value: number): st
   return new Intl.NumberFormat(numberLocale(hass), { maximumFractionDigits: 0 }).format(value);
 }
 
+/** A distance with one decimal when short, whole units when long, e.g. "2,4 km". */
+export function formatDistance(
+  hass: HomeAssistant | undefined,
+  value: number,
+  unit: string,
+): string {
+  const digits = value < 10 ? 1 : 0;
+  const number =
+    hass?.locale?.number_format === "none"
+      ? value.toFixed(digits)
+      : new Intl.NumberFormat(numberLocale(hass), {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }).format(value);
+  return `${number}\u00a0${unit}`;
+}
+
 function timeZone(hass: HomeAssistant | undefined): string | undefined {
   // "server" uses Home Assistant's time zone, "local" the browser's.
   if (hass?.locale?.time_zone === "local") return undefined;

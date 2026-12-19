@@ -12,6 +12,7 @@ export interface MroomCardConfig {
   show_details?: boolean;
   show_join?: boolean;
   show_shortest?: boolean;
+  show_distance?: boolean;
   language?: Language;
 }
 

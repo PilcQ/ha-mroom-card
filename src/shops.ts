@@ -18,6 +18,8 @@ export interface ShopView {
   closes: string | null;
   nextOpening: string | null;
   joinUrl: string | null;
+  distance: number | null;
+  distanceUnit: string;
   available: boolean;
 }
 
@@ -68,6 +70,7 @@ function siblings(
     opens: `sensor.${base}_opens_today`,
     closes: `sensor.${base}_closes_today`,
     next_opening: `sensor.${base}_next_opening`,
+    distance: `sensor.${base}_distance`,
     open: `binary_sensor.${base}_open`,
     closing_soon: `binary_sensor.${base}_closing_soon`,
   };
@@ -105,6 +108,8 @@ export function shopView(hass: HomeAssistant, entity: string): ShopView {
     nextOpening:
       text(s.next_opening) ?? (state?.attributes.next_opening as string | undefined) ?? null,
     joinUrl: (state?.attributes.join_url as string | undefined) ?? null,
+    distance: num(s.distance),
+    distanceUnit: (s.distance?.attributes.unit_of_measurement as string | undefined) ?? "km",
     available: !!state && state.state !== "unavailable",
   };
 }

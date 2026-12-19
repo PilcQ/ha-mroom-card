@@ -111,9 +111,28 @@ describe("mroom-card", () => {
     expect(r.classList.contains("none")).toBe(true);
     expect(r.querySelector("a.join")).toBeNull();
     expect(textOf(byName["Hyvinkää, Uudenmaankatu"], ".status")).toBe("Sulkeutuu pian, klo 17.00");
-    expect(textOf(byName["Tampere"], ".status")).toBe("Suljettu · aukeaa 16.00");
+    expect(textOf(byName["Tampere"], ".status")).toBe("Aukeaa 16.00");
     expect(byName["Tampere"].querySelector(".details")).toBeNull();
     expect(textOf(byName["X"], ".status")).toBe("Tänään suljettu");
+  });
+
+  it("shows the next opening from the wait sensor after closing", async () => {
+    const hass = makeHass([
+      {
+        ...RIIHIMAKI,
+        wait: "unknown",
+        queue: "full",
+        open: "off",
+        opens: undefined,
+        closes: undefined,
+      },
+    ]);
+    hass.states["sensor.m_room_riihimaki_keskuskatu_wait_time"].attributes.next_opening =
+      "2026-12-21T08:00:00+00:00";
+    const card = await mount({}, hass);
+    expect(textOf(rows(card)[0], ".status")).toBe("Aukeaa ma 10.00");
+    const en = await mount({ language: "en" }, hass);
+    expect(textOf(rows(en)[0], ".status")).toBe("Opens ma 10.00");
   });
 
   it("warns when there are no shops and shows unavailable shops", async () => {

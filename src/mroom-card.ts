@@ -105,11 +105,8 @@ export class MroomCard extends LitElement {
     }
     if (shop.open === false) {
       const next = shop.opens && new Date(shop.opens) > new Date() ? shop.opens : shop.nextOpening;
-      return next
-        ? `${t("closed")} · ${t("opens_at", { time: formatOpening(hass, next) })}`
-        : shop.opens || shop.closes
-          ? t("closed")
-          : t("closed_today");
+      if (next) return t("opens_at", { time: formatOpening(hass, next) });
+      return shop.opens || shop.closes ? t("closed") : t("closed_today");
     }
     if (shop.queueState === "full") return t("queue_full");
     return "";

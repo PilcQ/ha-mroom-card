@@ -102,7 +102,8 @@ export function shopView(hass: HomeAssistant, entity: string): ShopView {
     closingSoon: binary(s.closing_soon) === true,
     opens: text(s.opens),
     closes: text(s.closes),
-    nextOpening: text(s.next_opening),
+    nextOpening:
+      text(s.next_opening) ?? (state?.attributes.next_opening as string | undefined) ?? null,
     joinUrl: (state?.attributes.join_url as string | undefined) ?? null,
     available: !!state && state.state !== "unavailable",
   };

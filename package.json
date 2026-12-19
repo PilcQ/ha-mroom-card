@@ -1,0 +1,27 @@
+{
+  "name": "ha-mroom-card",
+  "version": "1.0.0",
+  "description": "Home Assistant dashboard card for M Room barbershop queues",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": "github:PilcQ/ha-mroom-card",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "lint": "prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lit": "^3.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "happy-dom": "^21.0.0",
+    "prettier": "^3.10.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

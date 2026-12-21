@@ -1,7 +1,18 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { formatDistance, formatNumber, formatOpening, formatTime } from "./format";
 import { localizer, resolveLanguage, type LocalizeFunc } from "./localize";
-import { findWaitSensors, level, shopView, shortest, sortShops, type ShopView } from "./shops";
+import {
+  findWaitSensors,
+  isClosed,
+  isServing,
+  level,
+  nextOpening,
+  opensInMinutes,
+  shopView,
+  shortest,
+  sortShops,
+  type ShopView,
+} from "./shops";
 import type { HomeAssistant, MroomCardConfig } from "./types";
 import "./editor";
 
@@ -109,7 +120,11 @@ export class MroomCard extends LitElement {
       return t("open_hours", { opens: time(shop.opens), closes: time(shop.closes) });
     }
     if (shop.open === false) {
-      const next = shop.opens && new Date(shop.opens) > new Date() ? shop.opens : shop.nextOpening;
+      const next = nextOpening(shop);
+      const soon = opensInMinutes(shop);
+      if (next && soon !== null) {
+        return t("opens_in", { count: formatNumber(hass, soon), time: time(next) });
+      }
       if (next) return t("opens_at", { time: formatOpening(hass, next) });
       return shop.opens || shop.closes ? t("closed") : t("closed_today");
     }
@@ -129,13 +144,16 @@ export class MroomCard extends LitElement {
   }
 
   private _renderShop(shop: ShopView, isBest: boolean, t: LocalizeFunc): TemplateResult {
-    const lvl = level(shop.wait, this._option("green_below"), this._option("yellow_below"));
+    const closed = isClosed(shop);
+    const lvl = closed
+      ? "none"
+      : level(shop.wait, this._option("green_below"), this._option("yellow_below"));
     const showDetails = this._option("show_details") && shop.open !== false;
     const details = showDetails ? this._details(shop, t) : "";
-    const canJoin = this._option("show_join") && shop.joinUrl && shop.queueState === "open";
+    const canJoin = this._option("show_join") && shop.joinUrl && isServing(shop);
     return html`
       <div
-        class="shop ${lvl}"
+        class="shop ${lvl} ${closed ? "closed" : ""}"
         role="button"
         tabindex="0"
         @click=${() => this._moreInfo(shop.entity)}
@@ -172,14 +190,24 @@ export class MroomCard extends LitElement {
         </div>
         <div class="wait">
           ${
-            shop.wait === null
-              ? html`<span class="value">–</span>`
-              : html`<span class="value">${formatNumber(this.hass, shop.wait)}</span
-                  ><span class="unit">${t("minutes")}</span>`
+            closed
+              ? this._closedSign(opensInMinutes(shop) !== null, t)
+              : shop.wait === null
+                ? html`<span class="value">–</span>`
+                : html`<span class="value">${formatNumber(this.hass, shop.wait)}</span
+                    ><span class="unit">${t("minutes")}</span>`
           }
         </div>
       </div>
     `;
+  }
+
+  /** A night moon when closed, a sunrise when the doors open within the hour. */
+  private _closedSign(soon: boolean, t: LocalizeFunc): TemplateResult {
+    return html`<div class="sign ${soon ? "soon" : "night"}">
+      <ha-icon icon=${soon ? "mdi:weather-sunset-up" : "mdi:weather-night"}></ha-icon>
+      <span class="sign-text">${t(soon ? "sign_opening" : "sign_closed")}</span>
+    </div>`;
   }
 
   static override styles = css`
@@ -277,6 +305,28 @@ export class MroomCard extends LitElement {
       margin-left: 2px;
       font-size: 0.9em;
       font-weight: 600;
+    }
+    .closed .name {
+      color: var(--secondary-text-color);
+    }
+    .sign {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 56px;
+    }
+    .sign ha-icon {
+      --mdc-icon-size: 32px;
+    }
+    .sign.soon ha-icon {
+      color: var(--mroom-yellow);
+    }
+    .sign-text {
+      font-size: 0.75em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     .warning {
       padding: 0 16px 16px;

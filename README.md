@@ -27,10 +27,11 @@ _Dashboard card for the [M Room integration](https://github.com/PilcQ/ha-mroom):
   - **keltainen**, kun odotus on alle 60 min
   - **punainen**, kun odotus on pidempi
   - **harmaa**, kun jono on täynnä tai liike on kiinni
-- **Lyhin**-merkki sen liikkeen kohdalla, jossa odotus on nyt lyhin
+- Kiinni olevan liikkeen odotusaikaa ei näytetä, koska jonoon ei voi vielä liittyä. Sen paikalla on kuu ja teksti **Kiinni**, tai aurinko ja lähtölaskenta ("Aukeaa 25 min päästä"), kun liike aukeaa tunnin sisällä
+- **Lyhin**-merkki sen auki olevan liikkeen kohdalla, jossa odotus on nyt lyhin
 - Aukioloajat, "sulkeutuu pian", "jono täynnä" ja seuraava aukeamisaika
 - Jonossa, palveltavana ja partureita töissä
-- **Liity jonoon** -linkki avaa My M Roomin
+- **Liity jonoon** -linkki avaa My M Roomin (vain auki olevilla liikkeillä)
 - Rivin napautus avaa odotusajan historian
 - Löytää liikkeet automaattisesti, joten asetuksia ei tarvita
 - Visuaalinen editori, suomi ja englanti
@@ -102,7 +103,7 @@ Värit tulevat teeman muuttujista `--success-color`, `--warning-color` ja `--err
 
 ## In English
 
-A dashboard card for the [M Room integration](https://github.com/PilcQ/ha-mroom). It lists your M Room shops, nearest first, with the wait time in large, colour-coded figures (green, yellow, red, grey when the queue is full or closed), marks the shortest queue and shows the distance after the shop name, opening hours ("Opens Mon 10:00" when closed), queue details and a join link. Texts follow your Home Assistant profile language (Finnish or English). With no options it finds all your M Room shops. Use `sort: wait` for the shortest wait first, or `sort: manual` to keep the order of `entities`. All options are in the visual editor.
+A dashboard card for the [M Room integration](https://github.com/PilcQ/ha-mroom). It lists your M Room shops, nearest first, with the wait time in large, colour-coded figures (green, yellow, red, grey when the queue is full or closed), hides the wait of a closed shop behind a moon (or a sunrise with a countdown when it opens within the hour) because nobody can join its queue yet, marks the shortest open queue and shows the distance after the shop name, opening hours ("Opens Mon 10:00" when closed), queue details and a join link. Texts follow your Home Assistant profile language (Finnish or English). With no options it finds all your M Room shops. Use `sort: wait` for the shortest wait first, or `sort: manual` to keep the order of `entities`. All options are in the visual editor.
 
 ## Kehitys
 

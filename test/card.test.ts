@@ -114,6 +114,45 @@ describe("mroom-card", () => {
     expect(textOf(byName["X"], ".status")).toBe("Tänään suljettu");
   });
 
+  it("hides the wait of a closed shop even when its queue is open", async () => {
+    const early = { ...RIIHIMAKI, wait: "97", queue: "open", open: "off" };
+    const hass = makeHass([
+      { ...early, opens: "2026-12-19T12:00:00+00:00", closes: "2026-12-19T18:00:00+00:00" },
+      {
+        ...HYVINKAA,
+        wait: "97",
+        open: "off",
+        opens: "2026-12-19T10:25:00+00:00",
+        closes: "2026-12-19T16:00:00+00:00",
+      },
+      { ...HYVINKAA, slug: "m_room_h", device: "dev_x", name: "M Room Hämeenlinna", wait: "37" },
+    ]);
+    const entities = [
+      "sensor.m_room_riihimaki_keskuskatu_wait_time",
+      "sensor.m_room_hyvinkaa_uudenmaankatu_wait_time",
+      "sensor.m_room_h_wait_time",
+    ];
+    const card = await mount({ sort: "manual", entities }, hass);
+    const [night, dawn, open] = rows(card);
+    expect(night.classList.contains("none")).toBe(true);
+    expect(night.classList.contains("closed")).toBe(true);
+    expect(textOf(night, ".wait")).toBe("Kiinni");
+    expect(night.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:weather-night");
+    expect(textOf(night, ".status")).toBe("Aukeaa 14.00");
+    expect(night.querySelector("a.join")).toBeNull();
+    expect(night.querySelector(".badge")).toBeNull();
+    expect(textOf(dawn, ".wait")).toBe("Kohta");
+    expect(dawn.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:weather-sunset-up");
+    expect(textOf(dawn, ".status")).toBe("Aukeaa 25 min päästä, klo 12.25");
+    expect(dawn.querySelector("a.join")).toBeNull();
+    // Only the open shop can be the shortest, though its wait is longer.
+    expect(open.querySelector(".badge")).not.toBeNull();
+    expect(open.querySelector("a.join")).not.toBeNull();
+    const en = await mount({ language: "en", sort: "manual", entities }, hass);
+    expect(textOf(rows(en)[1], ".status")).toBe("Opens in 25 min, at 12.25");
+    expect(textOf(rows(en)[0], ".wait")).toBe("Closed");
+  });
+
   it("shows the next opening from the wait sensor after closing", async () => {
     const hass = makeHass([
       {

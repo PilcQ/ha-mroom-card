@@ -121,9 +121,40 @@ export function level(wait: number | null, greenBelow: number, yellowBelow: numb
   return "red";
 }
 
-/** The entity of the shortest wait among shops whose queue is open. */
+/** Minutes before a closed shop opens within the hour counts as opening soon. */
+export const OPENING_SOON_MIN = 60;
+
+/**
+ * True when the shop is closed. The queue can already read "open" before the
+ * doors open, but nobody can join it then and the wait is only a guess.
+ */
+export function isClosed(shop: ShopView): boolean {
+  return shop.available && shop.open === false;
+}
+
+/** True when a shop takes customers now: open, with the queue open. */
+export function isServing(shop: ShopView): boolean {
+  return shop.open !== false && shop.queueState === "open";
+}
+
+/** The next opening time of a closed shop: later today, or the next day. */
+export function nextOpening(shop: ShopView, now = new Date()): string | null {
+  if (shop.opens && new Date(shop.opens) > now) return shop.opens;
+  return shop.nextOpening && new Date(shop.nextOpening) > now ? shop.nextOpening : null;
+}
+
+/** Whole minutes until a closed shop opens, when that is within the hour. */
+export function opensInMinutes(shop: ShopView, now = new Date()): number | null {
+  if (!isClosed(shop)) return null;
+  const next = nextOpening(shop, now);
+  if (!next) return null;
+  const minutes = Math.ceil((new Date(next).getTime() - now.getTime()) / 60000);
+  return minutes > 0 && minutes <= OPENING_SOON_MIN ? minutes : null;
+}
+
+/** The entity of the shortest wait among shops that are open and take customers. */
 export function shortest(shops: ShopView[]): string | null {
-  const open = shops.filter((s) => s.wait !== null && s.queueState === "open");
+  const open = shops.filter((s) => s.wait !== null && isServing(s));
   if (!open.length) return null;
   open.sort((a, b) => a.wait! - b.wait! || (a.inQueue ?? 0) - (b.inQueue ?? 0));
   return open[0].entity;
@@ -133,7 +164,7 @@ export function shortest(shops: ShopView[]): string | null {
 export function sortShops(shops: ShopView[], order: SortOrder): ShopView[] {
   if (order === "manual") return shops;
   const key = (s: ShopView): number | null =>
-    order === "distance" ? s.distance : s.queueState === "open" ? s.wait : null;
+    order === "distance" ? s.distance : isServing(s) ? s.wait : null;
   return shops
     .map((shop, index) => ({ shop, index, value: key(shop) }))
     .sort((a, b) => {

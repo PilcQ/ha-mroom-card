@@ -14,6 +14,8 @@ export interface MroomCardConfig {
   show_join?: boolean;
   show_shortest?: boolean;
   show_distance?: boolean;
+  /** Name of the barber with the shortest queue, on the shortest-queue shop. */
+  show_barber?: boolean;
   /** distance: nearest first (default); wait: shortest wait first; manual: as listed. */
   sort?: SortOrder;
   language?: Language;

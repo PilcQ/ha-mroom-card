@@ -88,6 +88,7 @@ yellow_below: 45
 | `show_join`     | true     | Näytä Liity jonoon -linkki, kun jono on avoin                                                   |
 | `show_shortest` | true     | Merkitse lyhin jono, kun liikkeitä on useampi                                                   |
 | `show_distance` | true     | Näytä etäisyys liikkeen nimen perässä                                                           |
+| `show_barber`   | true     | Näytä lyhimmän jonon liikkeessä parturi, jolla on lyhin jono                                    |
 | `sort`          | distance | Järjestys: `distance` lähin ensin, `wait` lyhin odotus ensin, `manual` valitussa järjestyksessä |
 | `language`      | auto     | `auto`, `fi` tai `en`                                                                           |
 

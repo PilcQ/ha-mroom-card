@@ -14,6 +14,7 @@ interface ShopInput {
   opens?: string;
   closes?: string;
   distance?: string;
+  barber?: string;
 }
 
 export const RIIHIMAKI: ShopInput = {
@@ -41,6 +42,7 @@ export const HYVINKAA: ShopInput = {
   inQueue: "0",
   inService: "0",
   barbers: "1",
+  barber: "Make",
   open: "on",
   closingSoon: "off",
   opens: "2026-12-19T07:00:00+00:00",
@@ -63,6 +65,7 @@ export function makeHass(
     devices[s.device] = { id: s.device, name: s.name };
     add(`sensor.${s.slug}_wait_time`, s.wait, "wait_time", s.device, {
       join_url: "https://my.mroom.com/barbershop/1",
+      barber: s.barber ?? null,
       friendly_name: `${s.name} Wait time`,
     });
     add(`sensor.${s.slug}_queue`, s.queue, "queue_state", s.device);

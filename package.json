@@ -1,6 +1,6 @@
 {
   "name": "ha-mroom-card",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Home Assistant dashboard card for M Room barbershop queues",
   "license": "MIT",
   "private": true,

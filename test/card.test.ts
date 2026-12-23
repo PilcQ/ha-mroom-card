@@ -273,6 +273,21 @@ describe("mroom-card-editor", () => {
     expect(textOf(rows(plain)[0], ".distance")).toBe("0,3 km");
   });
 
+  it("names the barber of the shortest queue", async () => {
+    const card = await mount({});
+    const [riihimaki, hyvinkaa] = rows(card);
+    expect(textOf(hyvinkaa, ".barber")).toBe("Lyhin jono: Make");
+    expect(riihimaki.querySelector(".barber")).toBeNull();
+    expect(hyvinkaa.querySelector(".barber a")).toBeNull();
+    const off = await mount({ show_barber: false });
+    expect(off.shadowRoot!.querySelector(".barber")).toBeNull();
+    const closed = await mount(
+      {},
+      makeHass([RIIHIMAKI, { ...HYVINKAA, open: "off", queue: "closed", wait: "unknown" }]),
+    );
+    expect(closed.shadowRoot!.querySelector(".barber")).toBeNull();
+  });
+
   it("sorts by distance, wait or as listed", async () => {
     const names = (card: MroomCard) => rows(card).map((r) => textOf(r, ".label"));
     const far = { ...HYVINKAA, slug: "m_room_far", name: "M Room Far", device: "dev_f" };

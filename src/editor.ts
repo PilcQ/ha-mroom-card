@@ -10,6 +10,7 @@ const DEFAULT_VALUES = {
   show_join: true,
   show_shortest: true,
   show_distance: true,
+  show_barber: true,
   sort: "distance",
   language: "auto",
 };
@@ -45,6 +46,7 @@ export function editorSchema(t: (key: LocalizeKey) => string) {
         { name: "show_join", selector: { boolean: {} } },
         { name: "show_shortest", selector: { boolean: {} } },
         { name: "show_distance", selector: { boolean: {} } },
+        { name: "show_barber", selector: { boolean: {} } },
       ],
     },
     {

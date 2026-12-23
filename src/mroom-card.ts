@@ -26,6 +26,7 @@ export const DEFAULTS = {
   show_join: true,
   show_shortest: true,
   show_distance: true,
+  show_barber: true,
   sort: "distance",
 } as const;
 
@@ -174,6 +175,11 @@ export class MroomCard extends LitElement {
             ${isBest ? html`<span class="badge">${t("shortest")}</span>` : nothing}
           </div>
           <div class="status">${this._status(shop, t)}</div>
+          ${
+            isBest && this._option("show_barber") && shop.barber
+              ? html`<div class="barber">${t("shortest_barber", { name: shop.barber })}</div>`
+              : nothing
+          }
           ${details ? html`<div class="details">${details}</div>` : nothing}
           ${
             canJoin
@@ -275,6 +281,11 @@ export class MroomCard extends LitElement {
       border-radius: 8px;
       background: var(--level);
       color: var(--text-primary-color, #fff);
+    }
+    .barber {
+      font-size: 0.9em;
+      font-weight: 500;
+      color: var(--primary-text-color);
     }
     .status,
     .details {

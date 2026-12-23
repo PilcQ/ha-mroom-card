@@ -18,6 +18,7 @@ export interface ShopView {
   closes: string | null;
   nextOpening: string | null;
   joinUrl: string | null;
+  barber: string | null;
   distance: number | null;
   distanceUnit: string;
   available: boolean;
@@ -108,6 +109,7 @@ export function shopView(hass: HomeAssistant, entity: string): ShopView {
     nextOpening:
       text(s.next_opening) ?? (state?.attributes.next_opening as string | undefined) ?? null,
     joinUrl: (state?.attributes.join_url as string | undefined) ?? null,
+    barber: (state?.attributes.barber as string | undefined) || null,
     distance: num(s.distance),
     distanceUnit: (s.distance?.attributes.unit_of_measurement as string | undefined) ?? "km",
     available: !!state && state.state !== "unavailable",

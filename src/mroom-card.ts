@@ -15,6 +15,7 @@ import {
 } from "./shops";
 import type { HomeAssistant, MroomCardConfig } from "./types";
 import "./editor";
+import { register } from "./register";
 
 declare const __VERSION__: string;
 export const CARD_VERSION = __VERSION__;
@@ -346,9 +347,7 @@ export class MroomCard extends LitElement {
   `;
 }
 
-if (!customElements.get("mroom-card")) {
-  customElements.define("mroom-card", MroomCard);
-}
+register("mroom-card", MroomCard);
 
 declare global {
   interface Window {

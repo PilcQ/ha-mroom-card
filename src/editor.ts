@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { localizer, resolveLanguage, type LocalizeKey } from "./localize";
 import { INTEGRATION } from "./shops";
 import type { HomeAssistant, MroomCardConfig } from "./types";
+import { register } from "./register";
 
 const DEFAULT_VALUES = {
   green_below: 20,
@@ -126,6 +127,4 @@ export class MroomCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get("mroom-card-editor")) {
-  customElements.define("mroom-card-editor", MroomCardEditor);
-}
+register("mroom-card-editor", MroomCardEditor);

@@ -362,7 +362,7 @@ if (!window.customCards.some((c) => c.type === "mroom-card")) {
     name: "M Room Card",
     description: localizer(resolveLanguage(undefined))("description"),
     preview: true,
-    documentationURL: "https://github.com/PilcQ/ha-mroom-card",
+    documentationURL: "https://github.com/PilcQ/ha-mroom",
   });
 }
 

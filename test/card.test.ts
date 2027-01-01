@@ -312,6 +312,35 @@ describe("mroom-card-editor", () => {
     ]);
   });
 
+  it("draws again only when its own entities, the settings or the minute change", async () => {
+    const card = await mount({});
+    const render = vi.spyOn(card as unknown as { render(): unknown }, "render");
+    const update = async (states: Record<string, unknown>, other = {}) => {
+      card.hass = {
+        ...card.hass!,
+        ...other,
+        states: { ...card.hass!.states, ...states },
+      } as typeof card.hass;
+      await card.updateComplete;
+      return render.mock.calls.length;
+    };
+    const light = { entity_id: "light.a", state: "on", attributes: {} };
+    expect(await update({ "light.a": light })).toBe(0);
+
+    const id = "sensor.m_room_riihimaki_keskuskatu_wait_time";
+    expect(await update({ [id]: { ...card.hass!.states[id], state: "15" } })).toBe(1);
+    expect(textOf(rows(card)[0], ".wait")).toBe("15min");
+
+    expect(await update({}, { language: "en", locale: { language: "en" } })).toBe(2);
+    expect(await update({ "light.a": { ...light, state: "off" } })).toBe(2);
+    vi.setSystemTime(new Date("2026-12-19T10:01:00Z"));
+    expect(await update({ "light.a": light })).toBe(3);
+
+    card.setConfig({ type: "custom:mroom-card", title: "X" });
+    await card.updateComplete;
+    expect(render.mock.calls.length).toBe(4);
+  });
+
   it("formats distances in the user's format", () => {
     const en = makeHass([], { locale: { language: "en", number_format: "language" } });
     expect(formatDistance(en, 2.44, "mi")).toBe("2.4\u00a0mi");

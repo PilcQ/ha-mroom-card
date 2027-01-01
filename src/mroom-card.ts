@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { formatDistance, formatNumber, formatOpening, formatTime } from "./format";
 import { localizer, resolveLanguage, type LocalizeFunc } from "./localize";
 import {
@@ -11,6 +11,7 @@ import {
   shopView,
   shortest,
   sortShops,
+  watchedEntities,
   type ShopView,
 } from "./shops";
 import type { HomeAssistant, MroomCardConfig } from "./types";
@@ -39,6 +40,8 @@ export class MroomCard extends LitElement {
 
   hass?: HomeAssistant;
   private _config?: MroomCardConfig;
+  private _watched: string[] | null = null;
+  private _minute = 0;
 
   static getConfigElement(): HTMLElement {
     return document.createElement("mroom-card-editor");
@@ -82,6 +85,33 @@ export class MroomCard extends LitElement {
     this.dispatchEvent(
       new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }),
     );
+  }
+
+  /**
+   * Home Assistant sets hass on every state change in the home. Draw again only when
+   * an M Room entity or a setting changed, or the minute did (the opening countdown).
+   */
+  protected override shouldUpdate(changed: PropertyValues): boolean {
+    const old = changed.get("hass") as HomeAssistant | undefined;
+    const hass = this.hass;
+    if (changed.has("_config") || !old || !hass) return true;
+    if (
+      !this._watched ||
+      old.entities !== hass.entities ||
+      old.devices !== hass.devices ||
+      old.locale !== hass.locale ||
+      old.language !== hass.language ||
+      old.config !== hass.config
+    ) {
+      return true;
+    }
+    if (Math.floor(Date.now() / 60000) !== this._minute) return true;
+    return this._watched.some((id) => old.states[id] !== hass.states[id]);
+  }
+
+  protected override willUpdate(): void {
+    this._minute = Math.floor(Date.now() / 60000);
+    this._watched = this.hass ? watchedEntities(this.hass, this._entities()) : null;
   }
 
   protected override render() {

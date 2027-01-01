@@ -46,6 +46,23 @@ export function findWaitSensors(hass: HomeAssistant): string[] {
     .sort();
 }
 
+/**
+ * Every entity the card shows, or null when they are not all known from the registry.
+ * Lets the card skip the state changes of the rest of the home.
+ */
+export function watchedEntities(hass: HomeAssistant, sensors: string[]): string[] | null {
+  const devices = new Set<string>();
+  for (const sensor of sensors) {
+    const deviceId = hass.entities?.[sensor]?.device_id;
+    if (!deviceId) return null;
+    devices.add(deviceId);
+  }
+  if (!devices.size) return null;
+  return Object.values(hass.entities ?? {})
+    .filter((e) => e.device_id && devices.has(e.device_id))
+    .map((e) => e.entity_id);
+}
+
 /** The other entities of the same shop device, by translation key. */
 function siblings(
   hass: HomeAssistant,
